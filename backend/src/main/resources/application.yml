@@ -1,0 +1,57 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: elective-allocation-optimizer
+
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/elective_allocator?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:Lokesh_426}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      # ddl-auto=update is convenient for a capstone/demo, but it will silently
+      # drift the schema over time in a real deployment. Switch to "validate"
+      # once you've applied schema.sql (see /database) and stop relying on
+      # Hibernate to auto-migrate.
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.MySQLDialect
+    open-in-view: false
+
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+app:
+  jwt:
+    # IMPORTANT: override JWT_SECRET via environment variable in any real
+    # deployment. This default is only for local/dev convenience and must
+    # be at least 256 bits (32 bytes) for HS256.
+    secret: ${JWT_SECRET:dev-only-secret-key-change-this-in-production-min-32-bytes-long}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000} # 24 hours
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:5173}
+  reallocation:
+    response-window-hours: ${REALLOCATION_WINDOW_HOURS:24} # FR-15
+  drop:
+    window-hours: ${DROP_WINDOW_HOURS:72} # FR-13, configurable drop window
+
+logging:
+  level:
+    com.eaoptimizer.backend: INFO
+    org.springframework.security: WARN
